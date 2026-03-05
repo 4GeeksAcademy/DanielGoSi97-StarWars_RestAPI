@@ -39,8 +39,21 @@ def sitemap():
 @app.route('/user', methods=['GET'])
 def handle_hello():
 
+    all_users = User.query.all()
+    results = list(map(lambda user: user.serialize(),all_users))
+
     response_body = {
-        "msg": "Hello, this is your GET /user response "
+        "msg": "Hello, this is your GET /user response ",
+        "users": results
+    }
+
+    return jsonify(response_body), 200
+
+@app.route('/test', methods=['GET'])
+def test():
+
+    response_body = {
+        "msg": "Hello, this is your GET /test response "
     }
 
     return jsonify(response_body), 200
