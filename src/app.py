@@ -8,7 +8,8 @@ from flask_swagger import swagger
 from flask_cors import CORS
 from utils import APIException, generate_sitemap
 from admin import setup_admin
-from models import db, User
+from models import db, User, Empresa
+from sqlalchemy import select
 #from models import Person
 
 app = Flask(__name__)
@@ -57,6 +58,24 @@ def test():
     }
 
     return jsonify(response_body), 200
+
+@app.route('/empresa', methods=['GET'])
+def get_companies():
+
+    #all_companies = Empresa.query.all()
+    all_companies = db.session.execute(select(Empresa)).scalars().all()
+    results = list(map(lambda company: company.serialize(),all_companies))
+
+    return jsonify(results), 200
+
+@app.route('/empresa/<int:company_id>', methods=['GET'])
+def get_company(company_id):
+
+    company = Empresa.query.filter_by(id=company_id).first()
+
+    return jsonify(company.serialize()), 200
+
+
 
 # this only runs if `$ python src/app.py` is executed
 if __name__ == '__main__':
